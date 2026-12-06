@@ -141,7 +141,8 @@ export function runAction(self, actionId, opt) {
 			buffers = [nrpn(key, 0x18, opt.assign ? 1 : 0, 0x07)]
 		}
 
-		if (actionId.slice(3, 7) == '_assign') {
+		// mix_assign_*, fxs_assign_*, grp_assign_*
+		if (actionId.slice(3, 10) == '_assign') {
 			buffers = [nrpn(key, 0x55, opt.assign ? 1 : 0, parseInt(opt.mix))]
 		}
 
