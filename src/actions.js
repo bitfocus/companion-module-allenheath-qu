@@ -1,4 +1,5 @@
 import { faderOptions, lrAssignOptions, mixAssignOptions, muteOptions, panOptions, paflOptions } from './choices.js'
+import { SysexHeader } from './protocol.js'
 
 /**
  * Base Qu channel number (NRPN MSB / note number) for every channel-based action id
@@ -102,6 +103,11 @@ export function runAction(self, actionId, opt) {
 
 		case 'mmc':
 			buffers = [Buffer.from([0xf0, 0x7f, 0x7f, 0x06, parseInt(opt.action), 0xf7])]
+			break
+
+		case 'channel_name':
+			// Ask the console for the input channel name, the reply updates ch_name_<ch>
+			buffers = [Buffer.from(SysexHeader.concat([0x01, 0x20 + channel, 0xf7]))]
 			break
 
 		case 'shutdown':
@@ -370,7 +376,7 @@ export function UpdateActions(self) {
 		},
 	])
 
-	def('channel_name', 'Channel name', [
+	def('channel_name', 'Channel name (refresh name variable)', [
 		{
 			type: 'dropdown',
 			label: 'Channel',
