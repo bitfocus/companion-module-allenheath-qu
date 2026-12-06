@@ -84,7 +84,7 @@ Levels are dB strings as shown on the console (e.g. `+5`, `0`, `-10`, `-inf`). A
 
 The `level_mix_CH` ids for groups, matrices, FX and DCAs come from v1.x and are kept so existing buttons keep working.
 
-`currentScene` is the current scene number (1-100). It is 0 until a scene has been recalled.
+`currentScene` is the current scene number (1-100). It starts at 1 and follows scene recalls from Companion and from the console.
 
 ### Send level
 

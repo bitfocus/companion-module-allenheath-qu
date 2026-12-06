@@ -116,7 +116,7 @@ export function UpdateVariableDefinitions(self) {
 	for (const [id, value] of Object.entries(defaults)) {
 		if (self.varCache[id] === undefined) values[id] = value
 	}
-	if (self.varCache.currentScene === undefined) values.currentScene = 0
+	if (self.varCache.currentScene === undefined) values.currentScene = 1
 	self.setVar(values)
 }
 
