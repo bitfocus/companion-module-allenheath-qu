@@ -286,3 +286,39 @@ export class MidiParser {
 		return out
 	}
 }
+
+/**
+ * Local preamp gain table from the Qu MIDI Protocol V1.9 reference table
+ * ("Local Gain", NRPN ID 19): [dB, raw value]
+ */
+const LOCAL_GAIN_TABLE = [
+	[-5, 0x00],
+	[0, 0x0a],
+	[5, 0x13],
+	[10, 0x1d],
+	[20, 0x30],
+	[30, 0x44],
+	[40, 0x57],
+	[50, 0x6b],
+	[60, 0x7f],
+]
+
+/**
+ * Convert a local preamp gain in dB (-5 to +60) to the raw MIDI value,
+ * interpolating linearly between the points of the protocol table.
+ * @param {number} db
+ * @returns {number}
+ */
+export function localGainToMidi(db) {
+	const t = LOCAL_GAIN_TABLE
+	if (!(db > t[0][0])) return t[0][1]
+	if (db >= t[t.length - 1][0]) return t[t.length - 1][1]
+	for (let i = 1; i < t.length; i++) {
+		if (db <= t[i][0]) {
+			const [d0, v0] = t[i - 1]
+			const [d1, v1] = t[i]
+			return Math.round(v0 + ((db - d0) * (v1 - v0)) / (d1 - d0))
+		}
+	}
+	return t[t.length - 1][1]
+}

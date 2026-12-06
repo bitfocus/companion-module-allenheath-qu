@@ -1,5 +1,5 @@
 import { faderOptions, lrAssignOptions, mixAssignOptions, muteOptions, panOptions, paflOptions } from './choices.js'
-import { SysexHeader } from './protocol.js'
+import { SysexHeader, localGainToMidi } from './protocol.js'
 
 /**
  * Base Qu channel number (NRPN MSB / note number) for every channel-based action id
@@ -100,6 +100,24 @@ export function runAction(self, actionId, opt) {
 			self.setVar('currentScene', parseInt(sceneNumber) + 1)
 			buffers = [Buffer.from([0xb0, 0x00, 0x00, 0xc0, parseInt(sceneNumber)])]
 			break
+
+		case 'scene_recall_number': {
+			const scene = Math.round(Number(opt.scene))
+			if (!Number.isFinite(scene) || scene < 1 || scene > self.qu['sceneCount']) {
+				self.log('warn', `Scene recall: invalid scene number "${opt.scene}"`)
+				break
+			}
+			buffers = [Buffer.from([0xb0, 0x00, 0x00, 0xc0, scene - 1])]
+			self.setVar('currentScene', scene)
+			break
+		}
+
+		case 'preloc_gain_input': {
+			const db = Number(opt.gain)
+			if (!Number.isFinite(db)) break
+			buffers = [nrpn(0x20 + channel, 0x19, localGainToMidi(db), 0x07)]
+			break
+		}
 
 		case 'mmc':
 			buffers = [Buffer.from([0xf0, 0x7f, 0x7f, 0x06, parseInt(opt.action), 0xf7])]
@@ -209,9 +227,10 @@ export function UpdateActions(self) {
 	const notQu16 = self.config.model != 'QU16'
 	const actions = {}
 
-	const def = (id, name, options = []) => {
+	const def = (id, name, options = [], description = undefined) => {
 		actions[id] = {
 			name,
+			description,
 			options,
 			callback: (event) => runAction(self, id, event.options),
 		}
@@ -405,24 +424,64 @@ export function UpdateActions(self) {
 		},
 	])
 
-	/* MMC */
-	def('mmc', 'MMC Transport Control', [
+	def('scene_recall_number', 'Scene recall by number (variables/expressions)', [
 		{
-			type: 'dropdown',
-			label: 'Action',
-			id: 'action',
+			type: 'number',
+			label: 'Scene number (1-' + qu['sceneCount'] + ')',
+			id: 'scene',
 			default: 1,
-			choices: [
-				{ label: `Stop`, id: 1 },
-				{ label: `Play`, id: 2 },
-				{ label: `Fast Forward`, id: 4 },
-				{ label: `Rewind`, id: 5 },
-				{ label: `Record Strobe`, id: 6 },
-				{ label: `Pause`, id: 9 },
-			],
-			minChoicesForSearch: 0,
+			min: 1,
+			max: qu['sceneCount'],
+			asInteger: true,
+			description: 'Can be an expression, e.g. a custom variable holding the scene number',
 		},
 	])
+
+	def('preloc_gain_input', 'Preamp Input Gain (local)', [
+		{
+			type: 'dropdown',
+			label: 'Input channel',
+			id: 'channel',
+			default: 0,
+			choices: c.INPUT_CHANNEL,
+			minChoicesForSearch: 0,
+		},
+		{
+			type: 'number',
+			label: 'Gain (dB, -5 to +60)',
+			id: 'gain',
+			default: 0,
+			min: -5,
+			max: 60,
+			step: 1,
+			clampValues: true,
+			description: 'Rear panel (local) preamps only, not dSNAKE/AR inputs',
+		},
+	])
+
+	/* MMC */
+	def(
+		'mmc',
+		'MMC Transport Control (QuDrive / DAW)',
+		[
+			{
+				type: 'dropdown',
+				label: 'Transport',
+				id: 'action',
+				default: 1,
+				choices: [
+					{ label: `Stop`, id: 1 },
+					{ label: `Play`, id: 2 },
+					{ label: `Fast Forward`, id: 4 },
+					{ label: `Rewind`, id: 5 },
+					{ label: `Record Strobe`, id: 6 },
+					{ label: `Pause`, id: 9 },
+				],
+				minChoicesForSearch: 0,
+			},
+		],
+		'Sends a MIDI Machine Control transport message (F0 7F 7F 06 TC F7), as listed in the Qu MIDI protocol. Use it for QuDrive / DAW transport.',
+	)
 
 	/* Shutdown */
 	def('shutdown', 'Shutdown')
