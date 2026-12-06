@@ -11,6 +11,36 @@ export function UpdatePresets(self) {
 	const presets = {}
 
 	if (!qu) {
+		/* Scenes */
+		const simple = (sectionId, sectionName, id, name, text, actionId, options) => {
+			presets[id] = {
+				type: 'simple',
+				name,
+				style: { text, size: 'auto', color: combineRgb(255, 255, 255), bgcolor: combineRgb(0, 0, 0) },
+				steps: [{ down: [{ actionId, options }], up: [] }],
+				feedbacks: [],
+			}
+			section(sectionId, sectionName).definitions.push(id)
+		}
+		simple('scene', 'Scenes', 'scene_prev', 'Previous scene', `Scene -1\n$(${self.label}:currentScene)`, 'scene_step', {
+			scene: -1,
+		})
+		simple('scene', 'Scenes', 'scene_next', 'Next scene', `Scene +1\n$(${self.label}:currentScene)`, 'scene_step', {
+			scene: 1,
+		})
+
+		/* Transport (MMC) */
+		const transport = [
+			['Play', 2],
+			['Stop', 1],
+			['Pause', 9],
+			['Rewind', 5],
+			['Fast Forward', 4],
+		]
+		for (const [label, action] of transport) {
+			simple('transport', 'Transport (MMC)', `mmc_${action}`, `Transport ${label}`, label, 'mmc', { action })
+		}
+
 		self.setPresetDefinitions(structure, presets)
 		return
 	}
@@ -100,6 +130,36 @@ export function UpdatePresets(self) {
 	pafl('PAFL FX Send', 'FX Send', 'pafl_fx_send', qu['fxsCount'], 0)
 	pafl('PAFL FX Return', 'FX Return', 'pafl_fx_return', qu['fxrCount'], 8)
 	pafl('PAFL DCA', 'DCA', 'pafl_dca', qu['dcaCount'], 16)
+
+	/* Scenes */
+	const simple = (sectionId, sectionName, id, name, text, actionId, options) => {
+		presets[id] = {
+			type: 'simple',
+			name,
+			style: { text, size: 'auto', color: combineRgb(255, 255, 255), bgcolor: combineRgb(0, 0, 0) },
+			steps: [{ down: [{ actionId, options }], up: [] }],
+			feedbacks: [],
+		}
+		section(sectionId, sectionName).definitions.push(id)
+	}
+	simple('scene', 'Scenes', 'scene_prev', 'Previous scene', `Scene -1\n$(${self.label}:currentScene)`, 'scene_step', {
+		scene: -1,
+	})
+	simple('scene', 'Scenes', 'scene_next', 'Next scene', `Scene +1\n$(${self.label}:currentScene)`, 'scene_step', {
+		scene: 1,
+	})
+
+	/* Transport (MMC) */
+	const transport = [
+		['Play', 2],
+		['Stop', 1],
+		['Pause', 9],
+		['Rewind', 5],
+		['Fast Forward', 4],
+	]
+	for (const [label, action] of transport) {
+		simple('transport', 'Transport (MMC)', `mmc_${action}`, `Transport ${label}`, label, 'mmc', { action })
+	}
 
 	self.setPresetDefinitions(structure, presets)
 }
