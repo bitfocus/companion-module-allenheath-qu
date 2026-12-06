@@ -141,7 +141,7 @@ export default class QuInstance extends InstanceBase {
 		const qu = this.qu
 		let scn = parseInt(this.varCache.currentScene) - 1 + parseInt(val)
 		if (scn < 0) scn = 0
-		if (scn > qu['sceneCount']) scn = qu['sceneCount'] - 1
+		if (scn >= qu['sceneCount']) scn = qu['sceneCount'] - 1
 		return scn
 	}
 
