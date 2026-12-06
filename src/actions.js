@@ -130,7 +130,8 @@ export function runAction(self, actionId, opt) {
 			} else {
 				self.setVar(`${actionId}_${key}`, self.getLevel(lev))
 			}
-			buffers = [nrpn(key, 0x17, lev, 0x07)]
+			// Unknown current level: do nothing rather than jumping to -inf
+			if (lev !== undefined) buffers = [nrpn(key, 0x17, lev, 0x07)]
 		}
 
 		if (actionId.slice(0, 3) == 'pan') {
@@ -167,8 +168,12 @@ export function runAction(self, actionId, opt) {
 
 		if (actionId.slice(0, 7) == 'sendlev') {
 			let lev = parseInt(opt.level)
-			if (lev >= 998) lev = self.getStepLevel(actionId, key, lev, parseInt(opt.mix))
-			buffers = [nrpn(key, 0x20, lev, parseInt(opt.mix))]
+			if (lev >= 998) {
+				lev = self.getStepLevel(actionId, key, lev, parseInt(opt.mix))
+			} else {
+				self.setVar(`${actionId}_${key}_${parseInt(opt.mix)}`, self.getLevel(lev))
+			}
+			if (lev !== undefined) buffers = [nrpn(key, 0x20, lev, parseInt(opt.mix))]
 		}
 
 		if (actionId.slice(0, 9) == 'preloc_48') {

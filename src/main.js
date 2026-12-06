@@ -118,9 +118,24 @@ export default class QuInstance extends InstanceBase {
 	 * Set one variable (id, value) or several ({ id: value })
 	 */
 	setVar(id, value) {
-		const values = typeof id === 'object' ? id : { [id]: value }
+		const values = typeof id === 'object' ? { ...id } : { [id]: value }
+		for (const [key, val] of Object.entries(values)) {
+			// v1.x defined the level variables of these channels as level_mix_<ch>; keep those ids updated too
+			const m = /^level_(fx_send|fx_return|dca|group|matrix)_(\d+)$/.exec(key)
+			if (m) values[`level_mix_${m[2]}`] = val
+		}
 		Object.assign(this.varCache, values)
-		this.setVariableValues(values)
+
+		// Companion only accepts values for defined variables
+		const defined = {}
+		let any = false
+		for (const [key, val] of Object.entries(values)) {
+			if (this.variableIds?.has(key)) {
+				defined[key] = val
+				any = true
+			}
+		}
+		if (any) this.setVariableValues(defined)
 	}
 
 	/**
@@ -145,9 +160,13 @@ export default class QuInstance extends InstanceBase {
 		return scn
 	}
 
+	/**
+	 * Step a fader / send level by +/-1 dB from the last known level.
+	 * @returns {number | undefined} raw MIDI value, or undefined if the current level is unknown
+	 */
 	getStepLevel(act, ch, step, mix = 999) {
 		const name = `${act}_${ch}` + (mix != 999 ? `_${mix}` : '')
-		const res = stepLevel(this.getVariableValue(name), step)
+		const res = stepLevel(this.varCache[name], step)
 		if (res === undefined) return undefined
 		this.setVar(name, res.db)
 		return res.raw
