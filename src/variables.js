@@ -41,15 +41,15 @@ export function UpdateVariableDefinitions(self) {
 	}
 
 	if (self.config.model != 'QU16') {
+		let ca = 1
 		for (let i = 0; i < qu['grpCount']; i++) {
-			let ca = 1
 			add(`level_mix_${104 + i}`, `Group ${ca}/${ca + 1} Level`)
 			add(`ch_name_${104 + i}`, `Group ${ca}/${ca + 1} Name`, `Group ${ca}/${ca + 1}`)
 			ca = ca + 2
 		}
 
+		ca = 1
 		for (let i = 0; i < qu['mtxCount']; i++) {
-			let ca = 1
 			add(`level_mix_${108 + i}`, `Matrix ${ca}/${ca + 1} Level`)
 			add(`ch_name_${108 + i}`, `Matrix ${ca}/${ca + 1} Name`, `Matrix ${ca}/${ca + 1}`)
 			ca = ca + 2
