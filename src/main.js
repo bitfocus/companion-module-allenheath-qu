@@ -143,8 +143,20 @@ export default class QuInstance extends InstanceBase {
 	 * @param {Buffer} buf
 	 */
 	sendMidi(buf) {
-		if (this.socket !== undefined) {
-			this.socket.send(buf)
+		// Never write while disconnected (the Qu drops idle links, see Active Sensing)
+		if (this.socket === undefined || this.socket.isConnected === false || this.socket.isDestroyed) return false
+		try {
+			return this.socket.send(buf)
+		} catch (e) {
+			this.log('debug', `MIDI send failed: ${e.message}`)
+			return false
+		}
+	}
+
+	stopActiveSense() {
+		if (this.activeSenseTimer) {
+			clearInterval(this.activeSenseTimer)
+			delete this.activeSenseTimer
 		}
 	}
 
@@ -173,10 +185,7 @@ export default class QuInstance extends InstanceBase {
 	}
 
 	stopTcp() {
-		if (this.activeSenseTimer) {
-			clearInterval(this.activeSenseTimer)
-			delete this.activeSenseTimer
-		}
+		this.stopActiveSense()
 		if (this.socket !== undefined) {
 			this.socket.destroy()
 			delete this.socket
@@ -197,15 +206,24 @@ export default class QuInstance extends InstanceBase {
 
 		this.socket.on('status_change', (status, message) => {
 			this.updateStatus(status, message)
+			if (status !== InstanceStatus.Ok) this.stopActiveSense()
 		})
 
+		// Errors (e.g. EPIPE / ECONNRESET when the console drops the link) are logged;
+		// TCPHelper reconnects on its own and 'connect' re-requests the console state
 		this.socket.on('error', (err) => {
 			this.log('error', 'MIDI error: ' + err.message)
+		})
+
+		this.socket.on('end', () => {
+			this.stopActiveSense()
+			this.parser.reset()
 		})
 
 		this.socket.on('connect', () => {
 			this.log('debug', `MIDI Connected to ${this.config.host}`)
 			this.parser.reset()
+			this.nrpn = { ch: 0, id: 0, va: 0 }
 
 			// Get System State (Qu pushes the current parameter state)
 			this.sendMidi(Buffer.from(SysexHeader.concat([0x10, 1, 0xf7])))
@@ -213,7 +231,7 @@ export default class QuInstance extends InstanceBase {
 				this.sendMidi(buf)
 			}
 
-			if (this.activeSenseTimer) clearInterval(this.activeSenseTimer)
+			this.stopActiveSense()
 			this.activeSenseTimer = setInterval(() => {
 				this.sendMidi(Buffer.from([0xfe]))
 			}, 1000)
