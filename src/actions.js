@@ -167,13 +167,16 @@ export function runAction(self, actionId, opt) {
 		}
 
 		if (actionId.slice(0, 7) == 'sendlev') {
+			let mix = parseInt(opt.mix)
+			// v1.x stored FX Send 1-4 as 10-13 for this action, the protocol uses VX 10-13 hex (16-19)
+			if (actionId == 'sendlev_fx_return_fxs' && mix >= 10 && mix <= 13) mix += 6
 			let lev = parseInt(opt.level)
 			if (lev >= 998) {
-				lev = self.getStepLevel(actionId, key, lev, parseInt(opt.mix))
+				lev = self.getStepLevel(actionId, key, lev, mix)
 			} else {
-				self.setVar(`${actionId}_${key}_${parseInt(opt.mix)}`, self.getLevel(lev))
+				self.setVar(`${actionId}_${key}_${mix}`, self.getLevel(lev))
 			}
-			if (lev !== undefined) buffers = [nrpn(key, 0x20, lev, parseInt(opt.mix))]
+			if (lev !== undefined) buffers = [nrpn(key, 0x20, lev, mix)]
 		}
 
 		if (actionId.slice(0, 9) == 'preloc_48') {
