@@ -58,7 +58,7 @@ export function buildChoices(qu) {
 
 	c.MIX = []
 	for (let i = 0; i < qu['mixCount']; i++) {
-		c.MIX.push({ label: `Mix ${i}`, id: i })
+		c.MIX.push({ label: `Mix ${i + 1}`, id: i })
 	}
 
 	ch = 5
@@ -71,12 +71,12 @@ export function buildChoices(qu) {
 
 	c.MUTEGROUP = []
 	for (let i = 0; i < qu['muteGroup']; i++) {
-		c.MUTEGROUP.push({ label: `MuteGroup ${i}`, id: i })
+		c.MUTEGROUP.push({ label: `MuteGroup ${i + 1}`, id: i })
 	}
 
 	c.DCA = []
 	for (let i = 0; i < qu['dcaCount']; i++) {
-		c.DCA.push({ label: `DCA ${i}`, id: i })
+		c.DCA.push({ label: `DCA ${i + 1}`, id: i })
 	}
 
 	c.SCENES = []
@@ -92,9 +92,9 @@ export function buildChoices(qu) {
  * qty "mono" entries numbered 1..qty, then (if 0 < st < 99) st stereo entries 5/6, 7/8...
  * If st == 99 all entries are stereo pairs 1/2, 3/4...
  */
-function targetChoices(name, qty, ofs, st, chStart) {
+function targetChoices(name, qty, ofs, st) {
 	let i
-	let ch = chStart
+	let ch = 1
 	const choices = []
 	for (i = 1; i <= qty; i++) {
 		const ele = st < 99 ? i : `${ch}/${ch + 1}`
@@ -125,7 +125,7 @@ export function muteOptions(name, qty, ofs, st = 0) {
 			label: name,
 			id: 'channel',
 			default: 1 + ofs,
-			choices: targetChoices(name, qty, ofs, st, 1),
+			choices: targetChoices(name, qty, ofs, st),
 			minChoicesForSearch: 0,
 		},
 		{
@@ -145,7 +145,7 @@ export function paflOptions(name, qty, ofs, st = 0) {
 			label: name,
 			id: 'channel',
 			default: 1 + ofs,
-			choices: targetChoices(name, qty, ofs, st, 1),
+			choices: targetChoices(name, qty, ofs, st),
 			minChoicesForSearch: 0,
 		},
 		{
