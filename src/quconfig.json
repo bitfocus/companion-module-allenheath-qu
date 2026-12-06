@@ -11,7 +11,6 @@
 			"mtxCount": 0,
 			"dcaCount": 4,
 			"muteGroup": 4,
-			"SoftKey": 15,
 			"sceneCount": 100
 		},
 		"QU24": {
@@ -25,7 +24,6 @@
 			"mtxCount": 2,
 			"dcaCount": 4,
 			"muteGroup": 4,
-			"SoftKey": 15,
 			"sceneCount": 100
 		},
 		"QU32": {
@@ -39,7 +37,6 @@
 			"mtxCount": 2,
 			"dcaCount": 4,
 			"muteGroup": 4,
-			"SoftKey": 15,
 			"sceneCount": 100
 		},
 		"QUSB": {
@@ -53,7 +50,6 @@
 			"mtxCount": 2,
 			"dcaCount": 4,
 			"muteGroup": 4,
-			"SoftKey": 15,
 			"sceneCount": 100
 		},
 		"QUPAC": {
@@ -67,7 +63,6 @@
 			"mtxCount": 2,
 			"dcaCount": 4,
 			"muteGroup": 4,
-			"SoftKey": 15,
 			"sceneCount": 100
 		}
 	}
