@@ -1,0 +1,27 @@
+{
+	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+	"type": "connection",
+	"id": "allenheath-qu",
+	"name": "allenheath-qu",
+	"shortname": "QU",
+	"description": "Allen & Heath QU module for Companion",
+	"version": "0.0.0",
+	"license": "MIT",
+	"repository": "git+https://github.com/bitfocus/companion-module-allenheath-qu.git",
+	"bugs": "https://github.com/bitfocus/companion-module-allenheath-qu/issues",
+	"maintainers": [
+		{
+			"name": "Max Kiusso"
+		}
+	],
+	"runtime": {
+		"type": "node26",
+		"api": "nodejs-ipc",
+		"apiVersion": "0.0.0",
+		"entrypoint": "../src/main.js"
+	},
+	"legacyIds": [],
+	"manufacturer": "Allen & Heath",
+	"products": ["QU16", "QU24", "QU32", "QUSB", "QUPAC"],
+	"keywords": ["QU16", "QU24", "QU32", "QUSB", "QUPAC", "Qu"]
+}
