@@ -6,7 +6,7 @@ The newer **Qu-5, Qu-6 and Qu-7** use a different MIDI protocol. This module doe
 
 ## Configuration
 
-- **Target IP**: IP address of the Qu. It must be reachable from the Companion computer.
+- **Target IP or hostname**: address of the Qu. It must be reachable from the Companion computer.
 - **Console Type**: your Qu model. It sets which channels, groups and matrices are offered (Qu-16 has no groups or matrix).
 
 ### Only one connection at a time
@@ -114,7 +114,7 @@ Example: the level of "Stereo 3 into Group 3/4" is `$(QU:sendlev_stereo_group_66
 
 ### 2.0.0
 
-- Ported to the current Companion module API (Companion 4). This removes the "outdated" warning and fixes the connection and feedback problems with Companion 3 and later.
+- Ported to the current Companion module API (requires Companion 5.1 or later). This removes the "outdated" warning and fixes the connection and feedback problems with Companion 3 and later.
 - Existing buttons keep working: action, option, feedback and variable ids are unchanged. Old mute/PAFL feedbacks are converted to boolean feedbacks, keeping their colours.
 - Fixed: mute and PAFL feedbacks now follow the console again.
 - Fixed: _Step fader +1/-1 dB_ jumped to -inf for LR, mixes, groups, matrices, FX, DCAs and sends. Steps now start from the last known level, and do nothing while the level is still unknown.

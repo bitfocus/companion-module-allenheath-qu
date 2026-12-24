@@ -1,4 +1,4 @@
-import { InstanceBase, InstanceStatus, Regex, TCPHelper } from '@companion-module/base'
+import { InstanceBase, InstanceStatus, TCPHelper } from '@companion-module/base'
 import { UpgradeScripts } from './upgrades.js'
 import { UpdateActions } from './actions.js'
 import { UpdateFeedbacks } from './feedbacks.js'
@@ -59,10 +59,10 @@ export default class QuInstance extends InstanceBase {
 			{
 				type: 'textinput',
 				id: 'host',
-				label: 'Target IP',
+				label: 'Target IP or hostname',
 				width: 6,
 				default: '192.168.0.6',
-				regex: Regex.IP,
+				minLength: 1,
 			},
 			{
 				type: 'dropdown',
@@ -268,9 +268,9 @@ export default class QuInstance extends InstanceBase {
 				str += String.fromCharCode(vl[i])
 			}
 
-			if (str.length > 0 && str.charCodeAt(0) != 0) {
-				this.setVar('ch_name_' + vl[10], str)
-			}
+			// Names can be NUL-terminated or NUL-padded
+			str = str.split('\0')[0]
+			if (str) this.setVar('ch_name_' + vl[10], str)
 		}
 	}
 
